@@ -1,140 +1,34 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="java.util.List, model.Medecin, model.Patient, model.EtablissementMedical" %>
+<%@ page import="model.Consultation" %>
 <%
-    List<Medecin> medecins = (List<Medecin>) request.getAttribute("medecins");
-    List<Patient> patients = (List<Patient>) request.getAttribute("patients");
-    List<EtablissementMedical> etablissements =
-            (List<EtablissementMedical>) request.getAttribute("etablissements");
+    Consultation consultation = (Consultation) request.getAttribute("consultation");
 %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fiche de Consultation</title>
+    <title>Fiche consultation</title>
 </head>
-
-<script defer>
-
-        // Ajoute une cellule <td> à une ligne (textContent évite d'injecter du HTML)
-        function ajouterCellule(ligne, valeur) {
-            const td = document.createElement("td");
-            td.textContent = (valeur === null || valeur === undefined) ? "" : valeur;
-            ligne.appendChild(td);
-        }
-
-        function afficherConsultations(consultations) {
-            const table = document.getElementById("table");
-            const message = document.getElementById("message");
-            table.innerHTML = "";
-            message.textContent = "";
-
-            if (consultations.length === 0) {
-                message.textContent = "Aucune consultation pour ce patient.";
-                return;
-            }
-
-            // En-tête
-            const entete = document.createElement("tr");
-            ["Date", "Médecin", "Établissement", "Poids", "Température",
-             "Systole", "Diastole", "Cœur", "Symptôme", "Diagnostic"].forEach(titre => {
-                const th = document.createElement("th");
-                th.textContent = titre;
-                entete.appendChild(th);
-            });
-            table.appendChild(entete);
-
-            // Une ligne par consultation
-            consultations.forEach(c => {
-                const ligne = document.createElement("tr");
-                ajouterCellule(ligne, c.date);
-                ajouterCellule(ligne, c.medecin ? c.medecin.nom + " " + (c.medecin.prenom || "") : "");
-                ajouterCellule(ligne, c.etablissement ? c.etablissement.libelle : "");
-                ajouterCellule(ligne, c.poids);
-                ajouterCellule(ligne, c.temperature);
-                ajouterCellule(ligne, c.systol);
-                ajouterCellule(ligne, c.actol);
-                ajouterCellule(ligne, c.coeur);
-                ajouterCellule(ligne, c.symptome);
-                ajouterCellule(ligne, c.diagnostic);
-                table.appendChild(ligne);
-            });
-        }
-
-        async function sendData(form) {
-            const message = document.getElementById("message");
-
-            const params = new URLSearchParams(new FormData(form));
-
-            try {
-                const response = await fetch("<%= request.getContextPath() %>/consultation?action=f", {
-                    method: "POST",
-                    body: params
-                });
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    message.textContent = data.message || "Erreur serveur";
-                    return;
-                }
-
-                afficherConsultations(data);
-            } catch (error) {
-                message.textContent = "Oups ! Quelque chose s'est mal passé : " + error.message;
-            }
-        }
-
-        document.addEventListener("DOMContentLoaded", () => {
-            const form = document.getElementById("myForm");
-
-            form.addEventListener("submit", (event) => {
-                event.preventDefault();
-                sendData(form);
-            });
-        });
-
-    </script>
 <body>
-    <h1>Fiche de Consultation</h1>
-
-    <form id="myForm">
-        <label for="medecin">Medecin:</label>
-        <select id="medecin" name="medecin" required>
-            <option value="">-- Selectionnez un medecin --</option>
-            <% if (medecins != null) { for (Medecin medecin : medecins) { %>
-                <option value="<%= medecin.getId() %>">
-                    <%= medecin.getNom() %> <%= medecin.getPrenom() %>
-                </option>
-            <% } } %>
-        </select><br><br>
-
-        <label for="patient">Patient:</label>
-        <select id="patient" name="patient" required>
-            <option value="">-- Selectionnez un patient --</option>
-            <% if (patients != null) { for (Patient patient : patients) { %>
-                <option value="<%= patient.getId() %>">
-                    <%= patient.getNom() %> <%= patient.getPrenom() %>
-                </option>
-            <% } } %>
-        </select><br><br>
-
-        <label for="etablissement">Etablissement Medical:</label>
-        <select id="etablissement" name="etablissement" required>
-            <option value="">-- Selectionnez un etablissement --</option>
-            <% if (etablissements != null) {
-                for (EtablissementMedical etablissement : etablissements) { %>
-                <option value="<%= etablissement.getId() %>">
-                    <%= etablissement.getLibelle() %>
-                </option>
-            <% } } %>
-        </select><br><br>
-
-        <button type="submit">Filtrer</button>
-    </form>
-
-    <table id="table" border="1"></table>
-    <p id="message" style="color: red;"></p>
-
+    <h1>Fiche consultation</h1>
+    <table border="1">
+        <tr><th>ID consultation</th><td><%= consultation.getId() %></td></tr>
+        <tr><th>Médecin</th><td><%= consultation.getMedecin().getNom() %> <%= consultation.getMedecin().getPrenom() %></td></tr>
+        <tr><th>ID médecin</th><td><%= consultation.getMedecin().getId() %></td></tr>
+        <tr><th>Patient</th><td><%= consultation.getPatient().getNom() %> <%= consultation.getPatient().getPrenom() %></td></tr>
+        <tr><th>ID patient</th><td><%= consultation.getPatient().getId() %></td></tr>
+        <tr><th>Établissement</th><td><%= consultation.getEtablissement().getLibelle() %></td></tr>
+        <tr><th>ID établissement</th><td><%= consultation.getEtablissement().getId() %></td></tr>
+        <tr><th>Date</th><td><%= consultation.getDate() %></td></tr>
+        <tr><th>Poids</th><td><%= consultation.getPoids() %></td></tr>
+        <tr><th>Température</th><td><%= consultation.getTemperature() %></td></tr>
+        <tr><th>Tension systolique</th><td><%= consultation.getTensionSystol() %></td></tr>
+        <tr><th>Tension diastolique</th><td><%= consultation.getTensionActol() %></td></tr>
+        <tr><th>Rythme cardiaque</th><td><%= consultation.getBatCoeur() %></td></tr>
+        <tr><th>Diagnostic</th><td><%= consultation.getDiagnostic() %></td></tr>
+        <tr><th>Symptôme</th><td><%= consultation.getSymptome() %></td></tr>
+    </table>
+    <p><a href="<%= request.getContextPath() %>/consultation">Retour à la liste</a></p>
 </body>
 </html>

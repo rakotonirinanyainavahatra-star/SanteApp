@@ -60,33 +60,32 @@ public class ConsultationServlet extends HttpServlet{
         PrintWriter out = resp.getWriter();
 
         try {
-            int idPatient = Integer.parseInt(req.getParameter("patient"));
-            
-            Patient patient = new Patient();
-            patient.setId(idPatient);
-
-            int idMedecin = Integer.parseInt(req.getParameter("medecin"));
-            Medecin medecin = new Medecin();
-            medecin.setId(idMedecin);
-
-            int idEtablissement = Integer.parseInt(req.getParameter("etablissement"));
-            EtablissementMedical etablissement = new EtablissementMedical();
-            etablissement.setId(idEtablissement);
+            Integer idPatient = getOptionalId(req, "patient");
+            Integer idMedecin = getOptionalId(req, "medecin");
+            Integer idEtablissement = getOptionalId(req, "etablissement");
 
             FiltreConsultation filtre = new FiltreConsultation();
-            filtre.setPatient(patient);
-            filtre.setMedecin(medecin);
-            filtre.setEtablissement(etablissement);
-
-            List<Consultation> consultations = Consultation.findWithFilter(filtre);
-
-            if (consultations == null) {
-                resp.setStatus(404);
-                out.print("{\"success\":false,\"message\":\"Patient introuvable\"}");
-            } else {
-                out.print(gson.toJson(consultations));
+            if (idPatient != null) {
+                Patient patient = new Patient();
+                patient.setId(idPatient);
+                filtre.setPatient(patient);
+            }
+            if (idMedecin != null) {
+                Medecin medecin = new Medecin();
+                medecin.setId(idMedecin);
+                filtre.setMedecin(medecin);
+            }
+            if (idEtablissement != null) {
+                EtablissementMedical etablissement = new EtablissementMedical();
+                etablissement.setId(idEtablissement);
+                filtre.setEtablissement(etablissement);
             }
 
+            List<Consultation> consultations = Consultation.findWithFilter(filtre);
+            out.print(gson.toJson(consultations));
+        } catch (NumberFormatException e) {
+            resp.setStatus(400);
+            out.print("{\"message\":\"Identifiant de filtre invalide.\"}");
         } catch (Exception e) {
             throw new ServletException("Erreur chargement consultation", e);
         }
@@ -127,13 +126,7 @@ public class ConsultationServlet extends HttpServlet{
             Consultation consultation = new Consultation(medecin, patient, etablissement, date, poids, temperature, systol, actol, coeur, diagnostic, symptome);
             consultation.save();
 
-            List<Consultation> cons = Consultation.findAll();
-            req.setAttribute("consultations", cons);
-            javax.servlet.RequestDispatcher dispatcher = req.getRequestDispatcher("/consultation/list.jsp");
-            if (dispatcher == null) {
-                throw new ServletException("Page /consultation/list.jsp introuvable dans l'application déployée");
-            }
-            dispatcher.forward(req, resp);
+            afficherListe(req, resp);
         }
         catch (Exception e) {
             throw new ServletException("Erreur enregistrement consultation", e);
@@ -143,26 +136,59 @@ public class ConsultationServlet extends HttpServlet{
     public void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException{
         String action = req.getParameter("action");
 
-        if ("S".equals(action) || "F".equals(action)) {
+        if ("f".equals(action)) {
+            String idParameter = req.getParameter("id");
+            if (idParameter == null || idParameter.trim().isEmpty()) {
+                resp.sendError(400, "Identifiant de consultation manquant.");
+                return;
+            }
 
             try {
-                List<Medecin> medecins = Medecin.findAll();
-                List<Patient> patients = Patient.findAll();
-                List<EtablissementMedical> etablissements = EtablissementMedical.findAll();
+                int id = Integer.parseInt(idParameter.trim());
+                Consultation consultation = Consultation.findById(id);
+                if (consultation == null) {
+                    resp.sendError(404, "Consultation introuvable.");
+                    return;
+                }
 
-                req.setAttribute("medecins", medecins);
-                req.setAttribute("patients", patients);
-                req.setAttribute("etablissements", etablissements);
-
-                String page = "F".equals(action)
-                        ? "/consultation/fiche.jsp"
-                        : "/consultation/form.jsp";
-                req.getRequestDispatcher(page).forward(req, resp);
-
+                req.setAttribute("consultation", consultation);
+                req.getRequestDispatcher("/consultation/fiche.jsp").forward(req, resp);
+            } catch (NumberFormatException e) {
+                resp.sendError(400, "Identifiant de consultation invalide.");
             } catch (Exception e) {
-                throw new ServletException("Erreur chargement formulaire consultation");
+                throw new ServletException("Erreur chargement de la fiche consultation", e);
             }
+            return;
         }
-        
+
+        if ("S".equals(action)) {
+            try {
+                req.setAttribute("medecins", Medecin.findAll());
+                req.setAttribute("patients", Patient.findAll());
+                req.setAttribute("etablissements", EtablissementMedical.findAll());
+                req.getRequestDispatcher("/consultation/form.jsp").forward(req, resp);
+            } catch (Exception e) {
+                throw new ServletException("Erreur chargement formulaire consultation", e);
+            }
+            return;
+        }
+
+        try {
+            afficherListe(req, resp);
+        } catch (Exception e) {
+            throw new ServletException("Erreur chargement de la liste des consultations", e);
+        }
+    }
+
+    private Integer getOptionalId(HttpServletRequest req, String parameter) {
+        String value = req.getParameter(parameter);
+        return value == null || value.trim().isEmpty() ? null : Integer.valueOf(value.trim());
+    }
+
+    private void afficherListe(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        req.setAttribute("medecins", Medecin.findAll());
+        req.setAttribute("patients", Patient.findAll());
+        req.setAttribute("etablissements", EtablissementMedical.findAll());
+        req.getRequestDispatcher("/consultation/list.jsp").forward(req, resp);
     }
 }

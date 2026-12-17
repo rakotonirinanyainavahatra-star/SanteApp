@@ -1,12 +1,12 @@
 #!/bin/bash
 
 # Définition des variables
-APP_NAME="SanteApp"
+APP_NAME="SanteApp2"
 SRC_DIR="src"
 WEB_DIR="webapp"
 BUILD_DIR="build"
 LIB_DIR="lib"
-TOMCAT_WEBAPPS="/home/vahatra/Documents/apache-tomcat-9.0.118/webapps"
+TOMCAT_WEBAPPS="/home/itu/Documents/apache-tomcat-9.0.118/webapps"
 
 # Construction du classpath de compilation (séparateur ':' sous Linux)
 CP=""

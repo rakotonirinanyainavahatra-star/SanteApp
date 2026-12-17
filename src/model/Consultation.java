@@ -232,6 +232,42 @@ public class Consultation {
         return result;
     }
 
+    public static Consultation findById(int id) throws Exception {
+         String sql = "SELECT id, id_medecin, id_patient, id_etablissement, date, poids, temperature, "
+                    + "tension_systol, tension_actol, bat_coeur, diagnostic, symptome "
+                    + "FROM consultations WHERE id = ?";
+
+         try (Connection connexion = UtilDB.getConnexion();
+              PreparedStatement ps = connexion.prepareStatement(sql)) {
+             ps.setInt(1, id);
+
+             try (ResultSet rs = ps.executeQuery()) {
+                 if (!rs.next()) {
+                     return null;
+                 }
+
+                 Medecin medecin = new Medecin();
+                 medecin.setId(rs.getInt("id_medecin"));
+                 medecin.findById();
+
+                 Patient patient = new Patient();
+                 patient.setId(rs.getInt("id_patient"));
+                 patient.findById();
+
+                 EtablissementMedical etablissement = new EtablissementMedical();
+                 etablissement.setId(rs.getInt("id_etablissement"));
+                 etablissement.findById();
+
+                 return new Consultation(
+                         rs.getInt("id"), medecin, patient, etablissement, rs.getDate("date"),
+                         rs.getDouble("poids"), rs.getDouble("temperature"),
+                         rs.getDouble("tension_systol"), rs.getDouble("tension_actol"),
+                         rs.getInt("bat_coeur"), rs.getString("diagnostic"),
+                         rs.getString("symptome"));
+             }
+         }
+    }
+
     public static List<Consultation> findWithFilter(FiltreConsultation filtre) throws Exception {
          StringBuilder sql = new StringBuilder(
                  "SELECT id, id_medecin, id_patient, id_etablissement, date, poids, temperature, "

@@ -88,64 +88,67 @@ public class PatientServlet extends HttpServlet {
     }
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
+protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
 
-        String action = req.getParameter("action");
-        String idParam = req.getParameter("id");
+    String action = req.getParameter("action");
+    String idParam = req.getParameter("id");
 
-            if ("F".equals(action)) {
-                try {
-                    
-                    int id = Integer.parseInt(idParam);
-                    Patient patient = new Patient();
-                    patient.setId(id);
-                    patient.findById();
-                    
-                    req.setAttribute("patient", patient);
-                    req.getRequestDispatcher("/patient/fiche.jsp").forward(req, resp);
-                    
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
+    // 1. Fiche en page JSP : /patient?id=1&action=F
+    if ("F".equals(action)) {
+        try {
+            int id = Integer.parseInt(idParam.trim());
+            Patient patient = new Patient(id);
+
+            if (!patient.findById()) {
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Patient introuvable");
                 return;
             }
 
-            if (action == null && idParam != null) {
-                resp.setContentType("application/json;charset=UTF-8");
-                PrintWriter out = resp.getWriter();
-                Gson gson = new GsonBuilder().setDateFormat("yyyy-MM-dd").create();
-
-                try {
-                    int id = Integer.parseInt(idParam);
-                    Patient p = new Patient();
-                    p.setId(id);
-                    p.findById();
-
-                    if (p == null) {
-                        resp.setStatus(404);
-                        out.print("{\"success\":false,\"message\":\"Patient introuvable\"}");
-                    } else {
-                        out.print(gson.toJson(p));
-                    }
-                } catch (NumberFormatException e) {
-                    resp.setStatus(400);
-                    out.print("{\"success\":false,\"message\":\"id invalide\"}");
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    resp.setStatus(500);
-                    out.print("{\"success\":false,\"message\":\"Erreur serveur\"}");
-                }
-                return;
-            }
-            
-            try {
-                List<Patient> patients = Patient.findAll();
-                req.setAttribute("patients", patients);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-    
-            req.getRequestDispatcher("/patient/list.jsp").forward(req, resp);
+            req.setAttribute("patient", patient);
+            req.getRequestDispatcher("/patient/fiche.jsp").forward(req, resp);
+        } catch (NumberFormatException | NullPointerException e) {
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "id invalide");
+        } catch (Exception e) {
+            throw new ServletException("Erreur chargement de la fiche patient", e);
+        }
+        return;
     }
+
+    if (action == null && idParam != null) {
+        resp.setContentType("application/json;charset=UTF-8");
+        PrintWriter out = resp.getWriter();
+        Gson gson = new GsonBuilder()
+                .setDateFormat("yyyy-MM-dd")
+                .serializeNulls()
+                .create();
+
+        try {
+            int id = Integer.parseInt(idParam.trim());
+            Patient p = new Patient(id);
+
+            if (!p.findById()) {
+                resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                out.print("{\"success\":false,\"message\":\"Patient introuvable\"}");
+            } else {
+                out.print(gson.toJson(p));
+            }
+        } catch (NumberFormatException e) {
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            out.print("{\"success\":false,\"message\":\"id invalide\"}");
+        } catch (Exception e) {
+            e.printStackTrace();
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            out.print("{\"success\":false,\"message\":\"Erreur serveur\"}");
+        }
+        return;
+    }
+
+    try {
+        req.setAttribute("patients", Patient.findAll());
+    } catch (Exception e) {
+        throw new ServletException("Erreur chargement de la liste des patients", e);
+    }
+    req.getRequestDispatcher("/patient/list.jsp").forward(req, resp);
+}
 }

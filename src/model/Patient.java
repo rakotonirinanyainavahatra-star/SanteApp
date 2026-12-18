@@ -209,31 +209,6 @@ public class Patient {
         return result;
     }
 
-    public void findById() throws Exception {
-
-        String sql = "select id, nom, prenom, naissance_date, naissance_lieu, genre, contact, cin, adresse "
-                   + "from patient where id = ?";
-    
-        try (Connection connexion = UtilDB.getConnexion();
-             PreparedStatement ps = connexion.prepareStatement(sql)) {
-    
-            ps.setInt(1, getId());
-    
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    setId(rs.getInt("id"));
-                    setNom(rs.getString("nom"));
-                    setPrenom(rs.getString("prenom"));
-                    setNaissanceDate(rs.getDate("naissance_date"));
-                    setNaissanceLieu(rs.getString("naissance_lieu"));
-                    setGenre(rs.getString("genre"));
-                    setContact(rs.getInt("contact"));
-                    setCin(rs.getLong("cin"));
-                    setAdresse(rs.getString("adresse"));
-                }
-            }
-        }
-    }
 
     public boolean remove() throws Exception {
         String sql = "delete from patient where id = ?";
@@ -243,4 +218,36 @@ public class Patient {
             return ps.executeUpdate() > 0;
         }
     }
+
+    public boolean findById() throws Exception {
+
+    String sql = "select id, nom, prenom, naissance_date, naissance_lieu, genre, contact, cin, adresse "
+               + "from patient where id = ?";
+
+    try (Connection connexion = UtilDB.getConnexion();
+         PreparedStatement ps = connexion.prepareStatement(sql)) {
+
+        ps.setInt(1, getId());
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                setNom(rs.getString("nom"));
+                setPrenom(rs.getString("prenom"));
+                setNaissanceDate(rs.getDate("naissance_date"));
+                setNaissanceLieu(rs.getString("naissance_lieu"));
+                setGenre(rs.getString("genre"));
+
+                int contact = rs.getInt("contact");
+                setContact(rs.wasNull() ? null : contact);
+
+                long cin = rs.getLong("cin");
+                setCin(rs.wasNull() ? null : cin);
+
+                setAdresse(rs.getString("adresse"));
+                return true;
+            }
+        }
+    }
+    return false;   // aucun patient avec cet id
+}
 }

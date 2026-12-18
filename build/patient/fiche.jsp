@@ -96,6 +96,8 @@
         <tr><th>CIN</th><td><%= patient.getCin() != null ? patient.getCin() : "" %></td></tr>
         <tr><th>Adresse</th><td><%= patient.getAdresse() %></td></tr>
     </table>
+    <h2>QR code</h2>
+    <img src="<%= request.getContextPath() %>/qrcode?id=<%= patient.getId() %>" alt="QR code du patient">
 
     <form id="myForm">
         <input type="hidden" name="idPatient" value="<%= patient.getId() %>">

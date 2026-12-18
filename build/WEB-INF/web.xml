@@ -37,4 +37,13 @@
         <url-pattern>/consultation</url-pattern>
 
     </servlet-mapping>
+    
+    <servlet>
+    <servlet-name>QrCodeServlet</servlet-name>
+        <servlet-class>servlet.QrCodeServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>QrCodeServlet</servlet-name>
+        <url-pattern>/qrcode</url-pattern>
+    </servlet-mapping>
 </web-app>

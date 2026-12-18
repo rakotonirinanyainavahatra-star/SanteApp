@@ -106,4 +106,14 @@ public class Specialite {
         }
         return result;
     }
+
+    public void saveMedecinSpecialite(Connection connexion, int idMedecin, int idSpecialite) throws Exception {
+        String sqlLien = "INSERT INTO medecin_specialite (id_medecin, id_specialite) VALUES (?, ?)";
+
+        try (PreparedStatement ps = connexion.prepareStatement(sqlLien)) {
+            ps.setInt(1, idMedecin);
+            ps.setInt(2, idSpecialite);
+            ps.executeUpdate();
+        }
+    }
 }

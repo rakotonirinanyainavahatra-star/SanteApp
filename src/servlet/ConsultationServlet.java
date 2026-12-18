@@ -16,6 +16,8 @@ import model.FiltreConsultation;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Date;
 import java.text.SimpleDateFormat;
 
@@ -48,10 +50,75 @@ public class ConsultationServlet extends HttpServlet{
                 resp.setStatus(404);
                 out.print("{\"success\":false,\"message\":\"Patient introuvable\"}");
             } else {
-                out.print(gson.toJson(consultations));
+                List<Map<String, Object>> resultats = new ArrayList<>();
+                for (Consultation consultation : consultations) {
+                    Map<String, Object> resultat = new LinkedHashMap<>();
+                    resultat.put("date", consultation.getDate());
+                    resultat.put("medecin", consultation.getMedecin() == null
+                            ? null
+                            : consultation.getMedecin().getNom()
+                                    + (consultation.getMedecin().getPrenom() == null
+                                            ? ""
+                                            : " " + consultation.getMedecin().getPrenom()));
+                    resultat.put("etablissement", consultation.getEtablissement() == null
+                            ? null
+                            : consultation.getEtablissement().getLibelle());
+                    resultat.put("poids", consultation.getPoids());
+                    resultat.put("temperature", consultation.getTemperature());
+                    resultat.put("systole", consultation.getTensionSystol());
+                    resultat.put("diastole", consultation.getTensionActol());
+                    resultat.put("coeur", consultation.getBatCoeur());
+                    resultat.put("symptome", consultation.getSymptome());
+                    resultat.put("diagnostic", consultation.getDiagnostic());
+                    resultats.add(resultat);
+                }
+                out.print(gson.toJson(resultats));
             }
         } catch (Exception e) {
-            throw new ServletException("Erreur chargement consultation", e);
+            throw new ServletException("Erreur chargement consultation de Patient", e);
+        }
+        return;
+    }
+    else if ("A".equals(action)) {
+        resp.setContentType("application/json;charset=UTF-8");
+        PrintWriter out = resp.getWriter();
+
+        try {
+            int idMedecin = Integer.parseInt(req.getParameter("idMedecin"));
+
+            Medecin medecin = new Medecin();
+            medecin.setId(idMedecin);
+
+            Consultation c = new Consultation();
+            c.setMedecin(medecin);
+
+            List<Consultation> consultations = c.findByIdMedecin();
+
+            if (consultations == null) {
+                resp.setStatus(404);
+                out.print("{\"success\":false,\"message\":\"Patient introuvable\"}");
+            } else {
+                
+                List<Map<String, Object>> resultats = new ArrayList<>();
+                for (Consultation consultation : consultations) {
+                    Map<String, Object> resultat = new LinkedHashMap<>();
+                    resultat.put("id", consultation.getId());
+                    resultat.put("date", consultation.getDate());
+                    resultat.put("patient", consultation.getPatient() == null ? null : consultation.getPatient().getId());
+                    resultat.put("etablissement", consultation.getEtablissement() == null ? null : consultation.getEtablissement().getId());
+                    resultat.put("poids", consultation.getPoids());
+                    resultat.put("temperature", consultation.getTemperature());
+                    resultat.put("systole", consultation.getTensionSystol());
+                    resultat.put("diastole", consultation.getTensionActol());
+                    resultat.put("coeur", consultation.getBatCoeur());
+                    resultat.put("symptome", consultation.getSymptome());
+                    resultat.put("diagnostic", consultation.getDiagnostic());
+                    resultats.add(resultat);
+                }
+                out.print(gson.toJson(resultats));
+            }
+        } catch (Exception e) {
+            throw new ServletException("Erreur chargement consultation de Medecin", e);
         }
         return;
     }
@@ -135,7 +202,7 @@ public class ConsultationServlet extends HttpServlet{
 
     public void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException{
         String action = req.getParameter("action");
-
+        
         if ("f".equals(action)) {
             String idParameter = req.getParameter("id");
             if (idParameter == null || idParameter.trim().isEmpty()) {

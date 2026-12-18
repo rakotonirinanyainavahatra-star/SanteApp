@@ -40,6 +40,7 @@
             <th>Lieu de naissance</th>
             <th>Genre</th>
             <th>Spécialités</th>
+            <th></th>
         </tr>
         <% if (medecins != null) {
                for (Medecin m : medecins) { %>
@@ -54,6 +55,7 @@
                     <%= s.getLibelle() %><br>
                 <% } %>
             </td>
+            <td><a href="<%= request.getContextPath() %>/medecin?id=<%= m.getId() %>&amp;action=f">Fiche</a></td>
         </tr>
         <%     }
            } %>

@@ -110,7 +110,6 @@ public class Medecin {
 
         String sqlMedecin = "INSERT INTO medecin (nom, prenom, naissance_date, naissance_lieu, genre) "
                           + "VALUES (?, ?, ?, ?, ?)";
-        String sqlLien = "INSERT INTO medecin_specialite (id_medecin, id_specialite) VALUES (?, ?)";
 
         try (Connection connexion = UtilDB.getConnexion()) {
             connexion.setAutoCommit(false);
@@ -137,13 +136,8 @@ public class Medecin {
 
                 List<Specialite> specialites = getSpecialites();
                 if (specialites != null && !specialites.isEmpty()) {
-                    try (PreparedStatement p = connexion.prepareStatement(sqlLien)) {
-                        for (Specialite specialite : specialites) {
-                            p.setInt(1, idMedecin);
-                            p.setInt(2, specialite.getId());
-                            p.addBatch();
-                        }
-                        p.executeBatch();
+                    for (Specialite specialite : specialites) {
+                        specialite.saveMedecinSpecialite(connexion, idMedecin, specialite.getId());
                     }
                 }
 

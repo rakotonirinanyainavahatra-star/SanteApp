@@ -196,6 +196,38 @@ public class Consultation {
         return result;
     }
 
+    public List<Consultation> findByIdMedecin() throws Exception {
+
+        List<Consultation> result = new ArrayList<>();
+        
+        String sql = "SELECT id, id_patient, id_etablissement, date, poids, temperature, "
+                   + "tension_systol, tension_actol, bat_coeur, diagnostic, symptome "
+                   + "FROM consultations WHERE id_medecin = ?";
+        
+        try (Connection connexion = UtilDB.getConnexion();
+             PreparedStatement ps = connexion.prepareStatement(sql)) {
+            
+            ps.setInt(1, getMedecin().getId());
+            
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Patient p = new Patient();
+                    p.setId(rs.getInt("id_patient"));
+                
+                    EtablissementMedical etab = new EtablissementMedical();
+                    etab.setId(rs.getInt("id_etablissement"));
+                
+                    result.add(new Consultation(
+                            rs.getInt("id"), getMedecin(), p, etab, rs.getDate("date"),
+                            rs.getDouble("poids"), rs.getDouble("temperature"),
+                            rs.getDouble("tension_systol"), rs.getDouble("tension_actol"),
+                            rs.getInt("bat_coeur"), rs.getString("diagnostic"), rs.getString("symptome")));
+                }
+            }
+        }
+        return result;
+    }
+
     public static List<Consultation> findAll() throws Exception{
 
         String sql = "SELECT id, id_medecin, id_patient, id_etablissement, date, poids, temperature, tension_systol, tension_actol, bat_coeur, diagnostic, symptome "

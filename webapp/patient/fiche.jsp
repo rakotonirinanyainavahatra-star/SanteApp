@@ -38,19 +38,12 @@
             });
             table.appendChild(entete);
 
-            // Une ligne par consultation
             consultations.forEach(c => {
                 const ligne = document.createElement("tr");
+                ajouterCellule(ligne, c.id);
                 ajouterCellule(ligne, c.date);
-                ajouterCellule(ligne, c.medecin ? c.medecin.nom + " " + (c.medecin.prenom || "") : "");
-                ajouterCellule(ligne, c.etablissement ? c.etablissement.libelle : "");
-                ajouterCellule(ligne, c.poids);
-                ajouterCellule(ligne, c.temperature);
-                ajouterCellule(ligne, c.systol);
-                ajouterCellule(ligne, c.actol);
-                ajouterCellule(ligne, c.coeur);
-                ajouterCellule(ligne, c.symptome);
-                ajouterCellule(ligne, c.diagnostic);
+                ajouterCellule(ligne, c.medecin ? c.medecin.id : "");
+                ajouterCellule(ligne, c.etablissement ? c.etablissement.id : "");
                 table.appendChild(ligne);
             });
         }
@@ -58,8 +51,6 @@
         async function sendData(form) {
             const message = document.getElementById("message");
 
-            // URLSearchParams => envoi en application/x-www-form-urlencoded,
-            // lisible avec req.getParameter() côté servlet
             const params = new URLSearchParams(new FormData(form));
 
             try {

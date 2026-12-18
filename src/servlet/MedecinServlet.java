@@ -61,6 +61,8 @@ public class MedecinServlet extends HttpServlet{
             throws ServletException, IOException {
 
         String action = req.getParameter("action");
+        String idParam = req.getParameter("id");
+
 
         List<Specialite> specialites = null;
         if ("S".equals(action)) {
@@ -71,7 +73,23 @@ public class MedecinServlet extends HttpServlet{
                 throw new ServletException("aucun specialite enregistrer");
             }
             req.setAttribute("specialites", specialites);
-            req.getRequestDispatcher("/medecin/form.jsp").forward(req, resp);
+            req.getRequestDispatcher("/medecin/list.jsp").forward(req, resp);
+        }
+        else if ("f".equals(action)) {
+            try {
+                int id = Integer.parseInt(idParam);
+                Medecin medecin = new Medecin(id);
+            
+                medecin.findById();
+            
+                req.setAttribute("medecin", medecin);
+                req.getRequestDispatcher("/medecin/fiche.jsp").forward(req, resp);
+            } catch (NumberFormatException e) {
+                resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "id invalide");
+            } catch (Exception e) {
+                throw new ServletException("Erreur chargement de la fiche médecin", e);
+            }
+            return;
         }
         else {
             String nom = req.getParameter("name");

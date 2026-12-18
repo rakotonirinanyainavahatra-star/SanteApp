@@ -65,7 +65,7 @@
             <td>
                 <button type="button" onclick="supprimer(<%= patient.getId() %>, this)">supprimer</button>
             </td>
-            <td><a href="/SanteApp/patient?id=<%= patient.getId() %>&action=F">fiche</a></td>
+            <td><a href="<%= request.getContextPath() %> /patient?id=<%= patient.getId() %>&action=F">fiche</a></td>
         </tr>
         <%
             }
